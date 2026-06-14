@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dalilk Presenter — Scene Switcher</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="view-edit" data-conn="idle">
+
+  <!-- ═══ Top bar ═══════════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="DK-logo-white.svg" alt="Dalilk" width="26" height="26">
+      <span class="brand-name">Dalilk <b>Presenter</b></span>
+      <span class="conn" id="conn" title="Companion link">
+        <span class="conn-dot"></span><span class="conn-text" id="conn-text">Not tested</span>
+      </span>
+    </div>
+
+    <div class="seg" role="tablist" aria-label="View">
+      <button class="seg-btn is-active" id="tab-edit" data-view="edit" role="tab">Edit</button>
+      <button class="seg-btn" id="tab-present" data-view="present" role="tab">Present</button>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="show-clock" id="topclock" hidden>00:00</span>
+      <button class="btn btn-ghost icon" id="btn-fs" title="Fullscreen this screen (F)" aria-label="Toggle fullscreen">
+        <svg class="ic-expand" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <svg class="ic-compress" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4V9H4M20 9h-5V4M9 20v-5H4M15 20v-5h5"/></svg>
+      </button>
+      <button class="btn btn-ghost icon" id="btn-settings" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="btn btn-live" id="btn-golive">
+        <span class="live-dot" aria-hidden="true"></span> Go Live
+      </button>
+      <button class="btn btn-end" id="btn-end" hidden>End Show</button>
+    </div>
+  </header>
+
+  <!-- ═══ EDIT VIEW ═════════════════════════════════════════ -->
+  <main class="edit" id="edit-view">
+    <section class="edit-stage">
+      <div class="stage-canvas">
+        <img id="edit-preview" alt="Current slide">
+        <div class="stage-tag">
+          <span id="edit-slideno">Slide 1</span>
+          <span class="scene-chip" id="edit-scenechip" data-empty="true">No scene</span>
+        </div>
+      </div>
+
+      <div class="notes-card">
+        <div class="notes-head">
+          <h2>Presenter notes</h2>
+          <span class="notes-hint" id="notes-saved">Saved automatically</span>
+        </div>
+        <textarea id="notes-input" placeholder="What does the presenter say on this slide? These show on the console during the live show — not on the audience screen."></textarea>
+      </div>
+    </section>
+
+    <aside class="palette" id="palette" aria-label="Scene palette">
+      <div class="palette-head">
+        <h2>Scenes</h2>
+        <p>Click to assign to <b id="palette-slideno">slide 1</b>. It fires live so you can confirm it.</p>
+      </div>
+      <div class="palette-list" id="palette-list"><!-- injected --></div>
+      <button class="btn btn-ghost palette-clear" id="btn-unassign">Clear this slide's scene</button>
+    </aside>
+
+    <footer class="filmstrip-wrap">
+      <div class="filmstrip" id="filmstrip"><!-- injected --></div>
+    </footer>
+  </main>
+
+  <!-- ═══ PRESENTER CONSOLE (live operator screen) ══════════ -->
+  <main class="console" id="console-view" hidden>
+    <section class="console-current">
+      <div class="cc-frame">
+        <img id="cc-img" alt="Current slide">
+      </div>
+      <div class="cc-onair">
+        <span class="onair-label">ON AIR</span>
+        <span class="scene-chip lg" id="cc-scene" data-empty="true">— none —</span>
+        <span class="hold-flag" id="hold-flag">Auto-switch paused</span>
+        <button class="hold-btn" id="btn-hold" aria-pressed="false"
+                title="Hold (H) — pause auto-switching and keep the current scene across slides">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <span class="hold-txt">Hold</span>
+        </button>
+      </div>
+    </section>
+
+    <aside class="console-side">
+      <div class="notes-live">
+        <span class="notes-live-label">Notes</span>
+        <div class="notes-live-body" id="cc-notes"></div>
+      </div>
+
+      <div class="next-card">
+        <span class="next-label">Next ▸</span>
+        <div class="next-frame">
+          <img id="cc-next" alt="Next slide">
+          <span class="next-scene scene-chip sm" id="cc-next-scene" data-empty="true">—</span>
+        </div>
+        <span class="next-end" id="cc-next-end" hidden>End of deck</span>
+      </div>
+
+      <div class="side-meta">
+        <div class="meta-block">
+          <span class="meta-k">Slide</span>
+          <span class="meta-v" id="cc-counter">1 / 1</span>
+        </div>
+        <div class="meta-block timer" id="timer-block" title="Click to reset timer">
+          <span class="meta-k">Elapsed</span>
+          <span class="meta-v clock" id="cc-clock">00:00</span>
+        </div>
+      </div>
+    </aside>
+
+    <footer class="console-foot">
+      <div class="console-strip" id="console-strip"><!-- injected --></div>
+      <div class="override" id="override"><!-- injected --></div>
+    </footer>
+  </main>
+
+  <!-- ═══ Settings ══════════════════════════════════════════ -->
+  <div class="sheet-backdrop" id="settings" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">
+      <header class="sheet-head">
+        <h2>Settings</h2>
+        <button class="btn btn-ghost icon" id="settings-close" aria-label="Close">✕</button>
+      </header>
+
+      <div class="sheet-body">
+        <section class="sheet-sec">
+          <h3>Companion link</h3>
+          <div class="field-row">
+            <label class="field">IP address<input id="set-ip" type="text" inputmode="decimal" placeholder="127.0.0.1"></label>
+            <label class="field">Port<input id="set-port" type="number" placeholder="8000"></label>
+          </div>
+          <p class="hint">The app sends button presses to Companion's HTTP API here. Keep Companion on this same Mac.</p>
+        </section>
+
+        <section class="sheet-sec">
+          <h3>Test each scene</h3>
+          <p class="hint">Fires the scene live on the RØDECaster. Watching the program monitor is the only true confirmation — the status dot only knows the request left this machine.</p>
+          <div class="test-grid" id="test-grid"><!-- injected --></div>
+        </section>
+
+        <section class="sheet-sec">
+          <h3>Show file</h3>
+          <p class="hint">Scene assignments + notes for this deck. Keep <code>show.json</code> next to your slides so it travels with them.</p>
+          <div class="btn-row">
+            <button class="btn" id="btn-export">Export show.json</button>
+            <label class="btn">Import<input id="import-file" type="file" accept="application/json" hidden></label>
+            <button class="btn btn-ghost danger" id="btn-clear">Clear all</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

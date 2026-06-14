@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "scenes": { "0": 1, "1": 4, "2": 2, "3": 5, "4": 4, "5": 6 },
+  "notes": {
+    "0": "Welcome the room. Wide shot while people settle. Hold ~20s before starting.",
+    "1": "Run the agenda. Cut to Slides full-screen so they can read the four points.",
+    "2": "The problem story — go to Cam 1 close-up, this is the personal hook.",
+    "3": "Live demo. PiP so they see me AND the screen. If the demo stalls, press 4 for Slides.",
+    "4": "Architecture diagram. Slides full-screen; walk left to right.",
+    "5": "Q&A — two-shot with the host. Keep it relaxed, repeat each question into the mic."
+  }
+}

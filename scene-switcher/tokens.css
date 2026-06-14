@@ -1,0 +1,96 @@
+/* ════════════════════════════════════════════════════════════════════
+   Dalilk Presenter — design tokens
+   A dark broadcast-control surface, built from the Dalilk brand palette
+   (teal primary, yellow = the one "live" colour, kept scarce). Light-mode
+   and RTL constraints from the public site are intentionally NOT applied
+   here — this tool runs in a dark booth, in English/LTR.
+   ════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: 'Plex Arabic'; font-style: normal; font-weight: 300;
+  font-display: swap; src: url('fonts/ibm-plex-sans-arabic-latin-300-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Plex Arabic'; font-style: normal; font-weight: 400;
+  font-display: swap; src: url('fonts/ibm-plex-sans-arabic-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Plex Arabic'; font-style: normal; font-weight: 500;
+  font-display: swap; src: url('fonts/ibm-plex-sans-arabic-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Plex Arabic'; font-style: normal; font-weight: 600;
+  font-display: swap; src: url('fonts/ibm-plex-sans-arabic-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Plex Arabic'; font-style: normal; font-weight: 700;
+  font-display: swap; src: url('fonts/ibm-plex-sans-arabic-latin-700-normal.woff2') format('woff2');
+}
+
+:root {
+  /* ── Brand anchors ─────────────────────────────────────── */
+  --teal:        #08756d;
+  --teal-deep:   #055550;
+  --teal-bright: #2bd9c4;   /* teal lifted for text/strokes on dark */
+  --yellow:      #ffcc00;   /* THE live/action colour — scarce */
+  --red:         #ff5b5b;
+  --purple:      #9a6cff;
+  --hold:        #ff9f1c;   /* caution amber: auto-switch paused */
+
+  /* ── Dark broadcast neutrals (ink/surface-dark, green-tinted) ── */
+  --bg:        #0d1211;     /* stage black, green-tinted (never pure #000) */
+  --surface-1: #131a18;     /* primary panels */
+  --surface-2: #1a2220;     /* raised controls (≈ brand surface-dark) */
+  --surface-3: #23302d;     /* hover / active fills */
+  --line:      color-mix(in oklab, var(--teal) 22%, transparent);
+  --line-soft: color-mix(in oklab, var(--teal) 12%, transparent);
+
+  /* ── Text (tinted toward the surface hue, never flat grey) ── */
+  --text:      #eef4f2;
+  --text-mut:  color-mix(in oklab, var(--text) 64%, var(--bg));
+  --text-faint:color-mix(in oklab, var(--text) 42%, var(--bg));
+  --on-teal:   #f3fffb;
+  --on-yellow: #1a1500;
+
+  /* ── Type scale (fluid, broadcast-legible) ─────────────── */
+  --t-display: clamp(28px, 4vw, 44px);
+  --t-h1:      clamp(22px, 2.4vw, 30px);
+  --t-h2:      20px;
+  --t-h3:      16px;
+  --t-body:    14px;
+  --t-meta:    12.5px;
+  --t-micro:   11px;
+
+  /* ── Shape ─────────────────────────────────────────────── */
+  --r-control: 14px;
+  --r-panel:   22px;
+  --r-panel-lg:28px;
+  --r-pill:    999px;
+
+  /* ── Elevation (soft, low — drama from colour, not depth) ── */
+  --shadow-soft: 0 1px 0 color-mix(in oklab, var(--teal) 10%, transparent),
+                 0 6px 22px rgba(0,0,0,.42);
+  --shadow-float:0 18px 50px rgba(0,0,0,.55);
+
+  /* ── Motion ────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(.22,.61,.36,1);   /* ease-out-quart-ish */
+  --dur-fast: 140ms;
+  --dur:      200ms;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes tally-pulse {
+  0%,100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--yellow) 55%, transparent); }
+  50%     { box-shadow: 0 0 0 6px color-mix(in oklab, var(--yellow) 0%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
