@@ -7,16 +7,24 @@
    ════════════════════════════════════════════════════════════════════ */
 
 // ─── EDIT ME ─────────────────────────────────────────────
-// Mirror your 7 RØDECaster scenes. `button` is the Companion button
+// Mirror your RØDECaster looks. `button` is the Companion button
 // location (page / row / column) from Part B. Companion counts from 0.
+// Slot numbers below are the app's own keys + the hotkey hint (1–9);
+// they map to a button cell, so they need not match any RØDECaster scene #.
 const SCENES = {
-  1: { label: 'Wide',     color: '#08756d', button: { page: 1, row: 0, column: 0 } },
-  2: { label: 'Cam 1 CU', color: '#2bd9c4', button: { page: 1, row: 0, column: 1 } },
-  3: { label: 'Cam 2 CU', color: '#4f9bff', button: { page: 1, row: 0, column: 2 } },
-  4: { label: 'Slides',   color: '#9a6cff', button: { page: 1, row: 0, column: 3 } },
-  5: { label: 'PiP',      color: '#ff9f1c', button: { page: 1, row: 0, column: 4 } },
-  6: { label: 'Two-shot', color: '#f25c9a', button: { page: 1, row: 0, column: 5 } },
-  7: { label: 'Black',    color: '#5a6b67', button: { page: 1, row: 0, column: 6 } },
+  1:  { label: 'Intro',                 color: '#08756d', button: { page: 1, row: 0, column: 0 } },
+  2:  { label: 'Wide + Screen',         color: '#2bd9c4', button: { page: 1, row: 0, column: 1 } },
+  3:  { label: 'Close + Screen',        color: '#4f9bff', button: { page: 1, row: 0, column: 2 } },
+  4:  { label: 'Wide + Link',           color: '#9a6cff', button: { page: 1, row: 0, column: 3 } },
+  5:  { label: 'Close + Link',          color: '#ff9f1c', button: { page: 1, row: 0, column: 4 } },
+  6:  { label: 'Screen + Close + Link', color: '#f25c9a', button: { page: 1, row: 0, column: 5 } },
+  7:  { label: 'Break',                 color: '#5a6b67', button: { page: 1, row: 0, column: 6 } },
+  // Slots 8–10 are NOT RØDECaster scenes (the unit has only 7). Their Companion
+  // buttons switch the program video input directly — wide cam / slides / close
+  // cam fullscreen. To the app it's the same: it just presses the button cell.
+  8:  { label: 'Wide',                  color: '#1d9e75', button: { page: 1, row: 0, column: 7 } },
+  9:  { label: 'Screen',                color: '#e0b341', button: { page: 1, row: 1, column: 0 } },
+  10: { label: 'Close',                 color: '#d4537e', button: { page: 1, row: 1, column: 1 } },
 };
 const DEFAULTS = { companionIp: '127.0.0.1', companionPort: 8000 };
 // ─────────────────────────────────────────────────────────
@@ -220,18 +228,22 @@ function buildPalette() {
   list.innerHTML = ov.innerHTML = tg.innerHTML = '';
   for (const n of SCENE_NUMS) {
     const s = SCENES[n];
+    const hotkey = n <= 9 ? n : null;          // slots 1–9 have a keyboard shortcut; higher are click-only
+    const kbd = hotkey != null ? `<span class="kbd">${hotkey}</span>` : '';
     // palette (edit)
     const b = document.createElement('button');
     b.className = 'scene'; b.dataset.n = n; b.style.setProperty('--c', s.color);
     b.innerHTML = `<span class="sw"></span><span class="nm">${s.label}</span>
-      <span class="on">●&nbsp;assigned</span><span class="kbd">${n}</span>`;
+      <span class="on">●&nbsp;assigned</span>${kbd}`;
     b.onclick = () => { assignScene(n); b.blur(); };  // drop focus so the ring doesn't linger after you advance
     list.appendChild(b);
     // override (console)
     const o = document.createElement('button');
     o.className = 'ov-btn'; o.style.setProperty('--c', s.color);
-    o.innerHTML = `<span class="kbd">${n}</span><span class="sw"></span>${s.label}`;
-    o.title = `Cut to ${s.label} now (key ${n}). The mapped scene returns on the next slide.`;
+    o.innerHTML = `${kbd}<span class="sw"></span>${s.label}`;
+    o.title = hotkey != null
+      ? `Cut to ${s.label} now (key ${hotkey}). The mapped scene returns on the next slide.`
+      : `Cut to ${s.label} now. The mapped scene returns on the next slide.`;
     o.onclick = () => { fireScene(n); o.blur(); };
     ov.appendChild(o);
     // test (settings)
@@ -415,7 +427,8 @@ function onKey(e) {
   if (['ArrowLeft','PageUp','ArrowUp','Backspace'].includes(e.key)) { e.preventDefault(); step(-1); return; }
 
   const n = Number(e.key);
-  if (n >= 1 && n <= 7 && SCENES[n]) {
+  // Keys 1–9 map to those scene slots; slot 10 (and up) is click-only.
+  if (n >= 1 && n <= 9 && SCENES[n]) {
     if (view === 'present') fireScene(n);     // manual override
     else assignScene(n);                       // quick-assign while teaching
   }
